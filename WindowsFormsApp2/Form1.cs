@@ -761,8 +761,20 @@ namespace projetoIndex
         private void listaDeJanelasAtivasToolStripMenuItem_Click(object sender, EventArgs e)
         {
             string janelas = string.Empty;
-            foreach (Form child in MdiChildren) janelas += child.Text + Environment.NewLine;
-            MessageBox.Show(janelas.Length == 0 ? "Nenhuma janela ativa." : "Janelas abertas:" + Environment.NewLine + janelas, "Janelas Ativas");
+
+            foreach (Form form in Application.OpenForms)
+            {
+                if (form != this && form.Visible)
+                {
+                    janelas += form.Text + Environment.NewLine;
+                }
+            }
+
+            MessageBox.Show(
+                janelas.Length == 0 ? "Nenhuma janela ativa." : "Janelas abertas:" + Environment.NewLine + janelas,
+                "Janelas Ativas",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
         }
 
         private void sairToolStripMenuItem_Click(object sender, EventArgs e)
@@ -772,7 +784,7 @@ namespace projetoIndex
 
         private void sobreToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            MessageBox.Show("Sistema de Vendas\n\nDesenvolvido por:\n- Yuri Corrêa\n- Henrique Suarez\nVersão 1.0",
+            MessageBox.Show("Sistema de Vendas\n\nDesenvolvido por:\n- Yuri Corrêa\n- Henrique Suarez\n Brenno Nielso\nVersão 2.0",
                 "Sobre", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
@@ -818,6 +830,11 @@ namespace projetoIndex
         private void LimparCad_Click(object sender, EventArgs e)
         {
             cancelarCad_Click(sender, e);
+        }
+
+        private void TelefoneCliente_MaskInputRejected(object sender, MaskInputRejectedEventArgs e)
+        {
+
         }
     }
 }

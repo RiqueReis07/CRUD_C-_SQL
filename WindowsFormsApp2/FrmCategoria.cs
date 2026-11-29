@@ -210,5 +210,10 @@ namespace projetoIndex
             CarregarGrade();
             PrepararConsulta(false);
         }
+
+        private void grade_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
     }
 }

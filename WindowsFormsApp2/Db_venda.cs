@@ -20,13 +20,13 @@ namespace projetoIndex
         public int Cd_Venda { get; set; }
         public DateTime DataVenda { get; set; } = DateTime.Now;
         public int Cd_Cliente { get; set; }
-        public decimal ValorTotal { get; set; }
+        public decimal TotalVenda { get; set; }
         public List<ItemVendaModelo> Itens { get; set; } = new List<ItemVendaModelo>();
 
         public bool Incluir()
         {
-            const string sqlVenda = @"INSERT INTO dbo.Venda (DataVenda, Cd_Cliente, ValorTotal)
-                                      VALUES (@DataVenda, @Cd_Cliente, @ValorTotal);
+            const string sqlVenda = @"INSERT INTO dbo.Venda (DataVenda, Cd_Cliente, TotalVenda)
+                                      VALUES (@DataVenda, @Cd_Cliente, @TotalVenda);
                                       SELECT CAST(SCOPE_IDENTITY() AS int);";
 
             const string sqlItem = @"INSERT INTO dbo.ItemVenda (Cd_Venda, Cd_Produto, Quantidade, PrecoUnitario, Subtotal)
@@ -44,10 +44,10 @@ namespace projetoIndex
                             cmdVenda.Parameters.Add("@DataVenda", SqlDbType.DateTime).Value = DataVenda;
                             cmdVenda.Parameters.Add("@Cd_Cliente", SqlDbType.Int).Value = Cd_Cliente;
 
-                            SqlParameter pTotal = cmdVenda.Parameters.Add("@ValorTotal", SqlDbType.Decimal);
+                            SqlParameter pTotal = cmdVenda.Parameters.Add("@TotalVenda", SqlDbType.Decimal);
                             pTotal.Precision = 12;
                             pTotal.Scale = 2;
-                            pTotal.Value = ValorTotal;
+                            pTotal.Value = TotalVenda;
 
                             object idGerado = cmdVenda.ExecuteScalar();
                             if (idGerado == null || idGerado == DBNull.Value)

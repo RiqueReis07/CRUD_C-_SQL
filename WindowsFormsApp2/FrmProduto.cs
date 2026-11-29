@@ -13,7 +13,7 @@ namespace projetoIndex
         {
             Consulta,
             Inclusao,
-            Alteracao
+            Alteracao,
         }
 
         private Rotina modo = Rotina.Consulta;
@@ -37,6 +37,7 @@ namespace projetoIndex
             excluirCad.Click += excluirCad_Click;
             fecharCad.Click += delegate { Close(); };
             Load += FrmProduto_Load;
+            grade.SelectionChanged += Grade_SelectionChanged;
         }
 
         private void FrmProduto_Load(object sender, EventArgs e)
@@ -44,6 +45,7 @@ namespace projetoIndex
             CarregarCategorias();
             CarregarProdutos();
             PrepararConsulta(false);
+            CarregarGrade();
         }
 
         private void PrepararConsulta(bool encontrou)
@@ -132,21 +134,6 @@ namespace projetoIndex
             try
             {
                 DataTable tabelaProdutos = repositorioProduto.Listar();
-
-                DataGridView grade = Controls.Find("gradeProdutos", true).Length > 0
-                    ? (DataGridView)Controls.Find("gradeProdutos", true)[0]
-                    : CriarGradeDinamica();
-
-                grade.DataSource = tabelaProdutos;
-                if (grade.Columns.Contains("Cd_Produto")) grade.Columns["Cd_Produto"].HeaderText = "Código";
-                if (grade.Columns.Contains("Nome")) grade.Columns["Nome"].HeaderText = "Produto";
-                if (grade.Columns.Contains("Preco"))
-                {
-                    grade.Columns["Preco"].HeaderText = "Preço";
-                    grade.Columns["Preco"].DefaultCellStyle.Format = "C2";
-                }
-                if (grade.Columns.Contains("Cd_Categoria")) grade.Columns["Cd_Categoria"].Visible = false;
-                if (grade.Columns.Contains("Categoria")) grade.Columns["Categoria"].HeaderText = "Categoria";
             }
             catch (Exception ex)
             {
@@ -155,41 +142,6 @@ namespace projetoIndex
             }
         }
 
-        private DataGridView CriarGradeDinamica()
-        {
-            DataGridView novaGrade = new DataGridView
-            {
-                Name = "gradeProdutos",
-                Location = new Point(24, 195),
-                Size = new Size(830, 280),
-                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
-                ReadOnly = true,
-                AllowUserToAddRows = false,
-                AllowUserToDeleteRows = false,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                MultiSelect = false,
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                BackgroundColor = Color.White
-            };
-            novaGrade.SelectionChanged += GradeProdutos_SelectionChanged;
-            Controls.Add(novaGrade);
-            return novaGrade;
-        }
-
-        private void GradeProdutos_SelectionChanged(object sender, EventArgs e)
-        {
-            DataGridView grade = sender as DataGridView;
-            if (modo != Rotina.Consulta || grade == null || grade.CurrentRow == null || grade.CurrentRow.IsNewRow || !grade.Columns.Contains("Cd_Produto")) return;
-            object codigo = grade.CurrentRow.Cells["Cd_Produto"].Value;
-            if (codigo == null || codigo == DBNull.Value) return;
-
-            int id = Convert.ToInt32(codigo);
-            if (repositorioProduto.Consultar(id))
-            {
-                PreencherFormulario(repositorioProduto);
-                PrepararConsulta(true);
-            }
-        }
 
         private void PreencherFormulario(Db_produto prod)
         {
@@ -218,6 +170,27 @@ namespace projetoIndex
             PrepararInclusao();
         }
 
+        private void CarregarGrade()
+        {
+            try
+            {
+                grade.DataSource = repositorioProduto.Listar();
+                if (grade.Columns.Contains("Cd_Produto")) grade.Columns["Cd_Produto"].HeaderText = "Código";
+                if (grade.Columns.Contains("Nome")) grade.Columns["Nome"].HeaderText = "Produto";
+                if (grade.Columns.Contains("Preco"))
+                {
+                    grade.Columns["Preco"].HeaderText = "Preço";
+                    grade.Columns["Preco"].DefaultCellStyle.Format = "N2";
+                }
+                if (grade.Columns.Contains("Cd_Categoria")) grade.Columns["Cd_Categoria"].Visible = false;
+                if (grade.Columns.Contains("Categoria")) grade.Columns["Categoria"].HeaderText = "Categoria";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "Erro ao carregar Produtos:\n\n" + ex.Message, "Erro", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         private void salvarCad_Click(object sender, EventArgs e)
         {
             decimal preco;
@@ -240,6 +213,7 @@ namespace projetoIndex
                     PreencherFormulario(repositorioProduto);
                     PrepararConsulta(true);
                     CarregarProdutos();
+                    CarregarGrade();
                     MessageBox.Show(this, "Produto cadastrado com sucesso.", "Cadastro", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 else if (modo == Rotina.Alteracao)
@@ -272,6 +246,7 @@ namespace projetoIndex
                 {
                     PreencherFormulario(repositorioProduto);
                     PrepararConsulta(true);
+                    CarregarGrade();
                     MessageBox.Show(this, "Produto encontrado.", "Consulta", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
@@ -288,6 +263,7 @@ namespace projetoIndex
                 return;
             }
             PrepararAlteracao();
+            CarregarGrade();
         }
 
         private void excluirCad_Click(object sender, EventArgs e)
@@ -306,6 +282,7 @@ namespace projetoIndex
                 if (!repositorioProduto.Excluir()) throw new InvalidOperationException("O produto não foi encontrado.");
                 PrepararConsulta(false);
                 CarregarProdutos();
+                CarregarGrade();
                 MessageBox.Show(this, "Produto excluído com sucesso.", "Cadastro", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
@@ -341,6 +318,19 @@ namespace projetoIndex
         {
             MessageBox.Show(this, "Não foi possível concluir a operação.\n\nDetalhes: " + ex.Message,
                 "Erro", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+
+        private void Grade_SelectionChanged(object sender, EventArgs e)
+        {
+            if (modo != Rotina.Consulta || grade.CurrentRow == null || grade.CurrentRow.IsNewRow || !grade.Columns.Contains("Cd_Produto")) return;
+            object codigo = grade.CurrentRow.Cells["Cd_Produto"].Value;
+            if (codigo == null || codigo == DBNull.Value) return;
+
+            if (repositorioProduto.Consultar(Convert.ToInt32(codigo)))
+            {
+                PreencherFormulario(repositorioProduto);
+                PrepararConsulta(true);
+            }
         }
     }
 }

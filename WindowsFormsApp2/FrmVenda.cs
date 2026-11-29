@@ -41,6 +41,7 @@ namespace projetoIndex
             int xCampo = 175;
             int larguraCampo = 230;
 
+
             label1.Location = new Point(xLabel, 25); cdVenda.Location = new Point(xCampo, 22); cdVenda.Width = 120;
             label2.Location = new Point(xLabel, 65); dateVenda.Location = new Point(xCampo, 62); dateVenda.Width = larguraCampo;
             label3.Location = new Point(xLabel, 105); comboCliente.Location = new Point(xCampo, 102); comboCliente.Width = larguraCampo;
@@ -48,7 +49,10 @@ namespace projetoIndex
             label5.Location = new Point(xLabel, 190); txtQuantidade.Location = new Point(xCampo, 187); txtQuantidade.Width = 120;
             label6.Location = new Point(xLabel, 232); txtPrecoUnit.Location = new Point(xCampo, 229); txtPrecoUnit.Width = 150;
             label7.Location = new Point(xLabel, 274); txtSubtotal.Location = new Point(xCampo, 271); txtSubtotal.Width = 150;
-            label8.Location = new Point(xLabel, 325); txtTotaldeVendas.Location = new Point(xCampo, 322); txtTotaldeVendas.Width = 170;
+            label8.Location = new Point(xLabel, 350); txtTotaldeVendas.Location = new Point(xCampo, 350); txtTotaldeVendas.Width = 170;
+
+            dateVenda.Format = DateTimePickerFormat.Custom;
+            dateVenda.CustomFormat = "dd/MM/yy HH:mm";
 
             cdVenda.ReadOnly = true;
             txtPrecoUnit.ReadOnly = true;
@@ -241,7 +245,7 @@ namespace projetoIndex
                 {
                     DataVenda = dateVenda.Value,
                     Cd_Cliente = Convert.ToInt32(comboCliente.SelectedValue),
-                    ValorTotal = itensCarrinho.Sum(i => i.Subtotal),
+                    TotalVenda = itensCarrinho.Sum(i => i.Subtotal),
                     Itens = new List<ItemVendaModelo>(itensCarrinho)
                 };
 
@@ -249,7 +253,7 @@ namespace projetoIndex
                     throw new InvalidOperationException("Não foi possível registrar a venda.");
 
                 cdVenda.Text = venda.Cd_Venda.ToString();
-                MessageBox.Show(this, "Venda nº " + venda.Cd_Venda + " registrada com sucesso!\nTotal: " + venda.ValorTotal.ToString("C2"),
+                MessageBox.Show(this, "Venda nº " + venda.Cd_Venda + " registrada com sucesso!\nTotal: " + venda.TotalVenda.ToString("C2"),
                     "Venda concluída", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 LimparVenda();
@@ -259,6 +263,11 @@ namespace projetoIndex
                 MessageBox.Show(this, "Erro ao salvar a venda:\n\n" + ex.Message,
                     "Erro", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void dateVenda_ValueChanged(object sender, EventArgs e)
+        {
+
         }
     }
 }
